@@ -277,6 +277,15 @@ jobs:
         run: |
           python $SCRIPT_PATH $LOGS_FILE_PATH
 
+      - name: "Report: image CVEs (trivy) - ${{ inputs.SERVICE }}"
+        env:
+          SERVICE: ${{ inputs.SERVICE }}
+        run: |
+          curl -sSL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b "$RUNNER_TEMP"
+          IMAGE=$(tutor images printtag "$SERVICE")
+          echo "Scanning image: $IMAGE"
+          "$RUNNER_TEMP/trivy" image --severity HIGH,CRITICAL --exit-code 0 "$IMAGE"
+
       - name: Push service image to registry
         env:
           SERVICE: ${{ inputs.SERVICE }}
